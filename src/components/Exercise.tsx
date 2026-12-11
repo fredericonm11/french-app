@@ -5,9 +5,21 @@ import { Audio, trackPath } from './Audio'
 
 type Props = { ex: any; book: number; saved?: any; onResult: (r: { score: number; total: number; done: boolean }) => void }
 
-const SELF = new Set(['writing', 'speaking', 'pronunciation'])
+const SELF = new Set(['writing', 'speaking', 'pronunciation', 'self-check'])
 const asList = (a: any) => (Array.isArray(a) ? a : [a])
-const show = (a: any) => (Array.isArray(a) ? a.join(' · ') : typeof a === 'object' && a ? JSON.stringify(a) : String(a ?? ''))
+const show = (a: any, lang?: string): string => {
+  if (Array.isArray(a)) return a.map((x) => show(x, lang)).join(' · ')
+  if (a && typeof a === 'object') {
+    if (typeof a.fr === 'string') { const tr = lang && typeof a[lang] === 'string' ? a[lang] : ''; return tr && tr !== a.fr ? `${a.fr}  —  ${tr}` : a.fr }
+    return Object.entries(a).filter(([k]) => k !== 'zh' || lang === 'zh').map(([, v]) => show(v, lang)).join(' · ')
+  }
+  return String(a ?? '')
+}
+
+// Choices come as a list, or as a map from letter to text ({a: '...', b: '...'}).
+const opts = (c: any): [string, string, string][] =>
+  Array.isArray(c) ? c.map((x) => { const v = typeof x === 'string' ? x : show(x); return [v, v, v] })
+    : c && typeof c === 'object' ? Object.entries(c).map(([k, v]) => { const t = show(v); return [k, `${k}. ${t}`, t] }) : []
 
 export function Exercise({ ex, book, saved, onResult }: Props) {
   const lang = useLang()
@@ -37,8 +49,9 @@ export function Exercise({ ex, book, saved, onResult }: Props) {
         if (choices) {
           const exp = String(asList(it.answer)[0])
           const pick = String(state['i' + i] ?? '')
+          const o = opts(choices).find(([v]) => v === pick)
           const first = (x: string) => x.trim().split(/\s+/)[0]
-          const ok = norm(pick) === norm(exp) || (first(exp).length <= 2 && norm(first(pick)) === norm(first(exp)))
+          const ok = norm(pick) === norm(exp) || (!!o && (norm(o[1]) === norm(exp) || norm(o[2]) === norm(exp) || norm(first(exp)).replace(/[.)]$/, '') === norm(pick))) || (first(exp).length <= 2 && norm(first(pick)) === norm(first(exp)))
           v['i' + i] = ok ? 'right' : 'wrong'
         } else if (inl) {
           const exp = asList(it.answer)
@@ -80,8 +93,8 @@ export function Exercise({ ex, book, saved, onResult }: Props) {
       </div>
       <p className="instr"><span className="fr">{ex.instructions?.fr}</span><br /><span className="gloss">{tx(lang, ex.instructions)}</span></p>
       {ex.audio && <Audio path={trackPath(book, ex.audio)} />}
-      {ex.text && <div className="ex-text fr">{show(ex.text)}</div>}
-      {ex.context && <div className="ex-text fr">{show(ex.context)}</div>}
+      {ex.text && <div className="ex-text fr">{show(ex.text, lang)}</div>}
+      {ex.context && <div className="ex-text fr">{show(ex.context, lang)}</div>}
 
       {kind === 'self' && <SelfCheck ex={ex} items={items} lang={lang} reveal={reveal} />}
 
@@ -97,9 +110,9 @@ export function Exercise({ ex, book, saved, onResult }: Props) {
                   <div className="choice-row">
                     <span className="fr prompt">{it.prompt}</span>
                     <span className="choices">
-                      {choices.map((c: string) => (
+                      {opts(choices).map(([c, label]) => (
                         <button key={c} className={'chip' + (state['i' + i] === c ? ' on' : '') + (state['i' + i] === c ? mark('i' + i) : '')}
-                          disabled={checked} onClick={() => set('i' + i, c)}>{c}</button>
+                          disabled={checked} onClick={() => set('i' + i, c)}>{label}</button>
                       ))}
                     </span>
                   </div>
@@ -120,7 +133,7 @@ export function Exercise({ ex, book, saved, onResult }: Props) {
                 )}
                 {(checked || reveal) && !noAns && (
                   <div className="answer">
-                    {t(lang, 'answer')}: <span className="fr">{show(it.answer)}</span>
+                    {t(lang, 'answer')}: <span className="fr">{show(it.answer, lang)}</span>
                     {checked && Object.keys(verdicts).some((k) => k.startsWith(`i${i}`) && verdicts[k] !== 'right') && (
                       <button className="link" onClick={() => setOverride((o) => { const n = { ...o }; Object.keys(verdicts).filter((k) => k.startsWith(`i${i}`)).forEach((k) => (n[k] = true)); return n })}>{t(lang, 'iWasRight')}</button>
                     )}
@@ -137,7 +150,7 @@ export function Exercise({ ex, book, saved, onResult }: Props) {
       {kind === 'order' && <OrderView ex={ex} state={state} set={set} checked={checked} reveal={reveal} />}
 
       {ex.transcript && (checked || reveal) && (
-        <details className="transcript"><summary>{t(lang, 'transcript')}</summary>{asList(ex.transcript).map((l: string, k: number) => <div key={k} className="fr">{show(l)}</div>)}</details>
+        <details className="transcript"><summary>{t(lang, 'transcript')}</summary>{asList(ex.transcript).map((l: string, k: number) => <div key={k} className="fr">{show(l, lang)}</div>)}</details>
       )}
       {ex.answerSource && (checked || reveal) && <div className="unofficial">ⓘ {t(lang, 'unofficial')}: {ex.answerSource}</div>}
 
@@ -276,15 +289,15 @@ function SelfCheck({ ex, items, lang, reveal }: any) {
         <ol className="items">
           {items.map((it: any, i: number) => (
             <li key={i}>
-              <div className="fr prompt">{show(it.prompt)}</div>
+              <div className="fr prompt">{show(it.prompt, lang)}</div>
               <textarea rows={it.answer && String(it.answer).length > 80 ? 3 : 1} />
-              {reveal && it.answer != null && <div className="answer">{t(lang, 'model')}: <span className="fr">{show(it.answer)}</span></div>}
+              {reveal && it.answer != null && <div className="answer">{t(lang, 'model')}: <span className="fr">{show(it.answer, lang)}</span></div>}
             </li>
           ))}
         </ol>
       )}
-      {models && <div className="models">{asList(models).map((m: any, k: number) => <div key={k} className="fr">{show(m)}</div>)}</div>}
-      {ex.table && <pre className="fr small">{show(ex.table)}</pre>}
+      {models && <div className="models">{asList(models).map((m: any, k: number) => <div key={k} className="fr">{show(m, lang)}</div>)}</div>}
+      {ex.table && <pre className="fr small">{show(ex.table, lang)}</pre>}
       {!items.length && <textarea rows={4} placeholder="…" />}
     </div>
   )

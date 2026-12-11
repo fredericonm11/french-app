@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { englishContent } from './english'
 import * as be from './backend'
 import { Lang, LangCtx, t, tx } from './i18n'
 import { Lesson } from './components/Lesson'
@@ -16,7 +17,8 @@ export const go = (h: string) => { location.hash = h }
 export default function App() {
   const [lang, setLang] = useState<Lang>((localStorage.getItem('bj.lang') as Lang) || 'zh')
   const [user, setUser] = useState<be.User | null | undefined>(undefined)
-  const [content, setContent] = useState<any>(null)
+  const [raw, setContent] = useState<any>(null)
+  const content = useMemo(() => (raw && lang === 'en' ? englishContent(raw) : raw), [raw, lang])
   const [progress, setProgress] = useState<be.Progress>({})
   const [book, setBook] = useState<number>(Number(localStorage.getItem('bj.book') || 1))
   const [books, setBooks] = useState<number[]>([1])

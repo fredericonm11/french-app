@@ -57,6 +57,12 @@ if (audioDir && fs.existsSync(audioDir)) {
       m[2] === 'decouvrez' ? { fr: `Découvrez ${m[3]}`.trim(), zh: `发现 ${m[3]}`.trim(), en: `Discover ${m[3]}`.trim() }
         : { fr: `Prononcez ${m[3]}`.trim(), zh: `发音 ${m[3]}`.trim(), en: `Pronunciation ${m[3]}`.trim() })
     else if ((m = n.match(/unite (\d+) savoir/))) add(`sf${m[1]}`, f, { fr: 'Savoir-faire', zh: '学以致用', en: 'Savoir-faire' })
+    else if ((m = n.match(/^(\d+)$/)) && bookN === 2) {
+      // Book 2: CD tracks with no matching scanned text; collect them in one listening item.
+      if (!byId.has('cd')) { const it = { id: 'cd', kind: 'lesson', title: { fr: 'CD audio', zh: '音频 CD', en: 'Audio CD' }, exercises: [] }
+        byId.set('cd', it); addTo(99, { fr: 'Écoute', zh: '听力', en: 'Listening' }).items.push(it) }
+      add('cd', f, { fr: `Piste ${Number(m[1])}`, zh: `音轨 ${Number(m[1])}`, en: `Track ${Number(m[1])}` })
+    }
     else if ((m = n.match(/^\d* ?evaluation (\d+)/))) add(`ev${m[1]}`, f, { fr: `Évaluation ${m[1]}`, zh: `测评 ${m[1]}`, en: `Test ${m[1]}` })
   }
 }
@@ -70,6 +76,7 @@ const book = {
   thematique: opt('vocab-thematique.json'),
   memento: opt('memento.json'),
   conjugaison: opt('conjugaison.json'),
+  enOverrides: fs.existsSync(path.join(dataDir, '../en-overrides.json')) ? JSON.parse(fs.readFileSync(path.join(dataDir, '../en-overrides.json'), 'utf8')) : {},
 }
 fs.mkdirSync(path.dirname(out), { recursive: true })
 fs.writeFileSync(out, JSON.stringify(book))
