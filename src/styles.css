@@ -175,3 +175,5 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 .play { padding: .25rem .8rem; font-size: .9rem; }
 .lesson-tile.workbook { background: #f6f1ff; }
 .tracks { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: .2rem 0 .8rem; }
+.say { border: 0; background: none; cursor: pointer; font-size: .95rem; padding: 0 .35rem 0 0; opacity: .55; vertical-align: baseline; }
+.say:hover { opacity: 1; }

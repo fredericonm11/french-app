@@ -1,3 +1,4 @@
+import { Say } from '../speak'
 import { useState } from 'react'
 import { useLang, t, tx } from '../i18n'
 import { Audio, trackPath } from './Audio'
@@ -49,7 +50,7 @@ export function Lesson({ item, book, progress, setP, onAddCards }: any) {
               <Audio path={trackPath(book, d.audio)} />
               {(d.lines || []).map((l: any, j: number) => (
                 <div key={j} className="line">
-                  <div className="fr">{l.speaker ? <b>{l.speaker} : </b> : '– '}{l.fr}</div>
+                  <div className="fr"><Say text={l.fr} />{l.speaker ? <b>{l.speaker} : </b> : '– '}{l.fr}</div>
                   {showTr && <div className="gloss">{tx(lang, l)}</div>}
                 </div>
               ))}
@@ -82,7 +83,7 @@ export function Lesson({ item, book, progress, setP, onAddCards }: any) {
             <tbody>
               {item.vocabulary.map((w: any, k: number) => (
                 <tr key={k}>
-                  <td className="fr word">{w.fr}{w.ipa && <span className="ipa"> [{w.ipa}]</span>}</td>
+                  <td className="fr word"><Say text={w.fr} />{w.fr}{w.ipa && <span className="ipa"> [{w.ipa}]</span>}</td>
                   <td className="pos">{w.pos}</td>
                   <td>{tx(lang, w)}</td>
                 </tr>

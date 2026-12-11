@@ -1,3 +1,4 @@
+import { speak } from '../speak'
 import { useMemo, useState } from 'react'
 import { useLang, t, tx } from '../i18n'
 import { Card, grade, isDue, newCard } from '../srs'
@@ -29,7 +30,7 @@ export function Review({ content, progress, setP, goLesson }: any) {
     setQueue((qq) => (q === 0 ? [...qq.slice(1), qq[0]] : qq.slice(1)))
     if (q > 0) setDone((d) => d + 1)
   }
-  const speak = (s: string) => { try { const u = new SpeechSynthesisUtterance(s.replace(/\(.*?\)/g, '')); u.lang = 'fr-FR'; speechSynthesis.speak(u) } catch {} }
+  
 
   if (!cur) {
     return (

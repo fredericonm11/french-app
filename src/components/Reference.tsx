@@ -1,3 +1,4 @@
+import { Say } from '../speak'
 import { useMemo, useState } from 'react'
 import { useLang, t, tx } from '../i18n'
 import { loose } from '../check'
@@ -27,7 +28,7 @@ export function Glossary({ content, goLesson }: any) {
           <tbody>
             {hits.map((e, k) => (
               <tr key={k} className={e.subEntryOf ? 'sub' : ''}>
-                <td className="fr word">{e.fr}</td><td className="pos">{e.pos}</td>
+                <td className="fr word"><Say text={e.fr} />{e.fr}</td><td className="pos">{e.pos}</td>
                 <td>{tx(lang, e)}</td>
                 <td className="small">{[].concat(e.lesson ?? []).map((l: any) => <a key={l} onClick={() => goLesson(String(l))}>L{l} </a>)}</td>
               </tr>
@@ -38,7 +39,7 @@ export function Glossary({ content, goLesson }: any) {
         (content.thematique?.themes || []).filter((th: any) => !q || th.words.some((w: any) => loose(w.fr).includes(loose(q)))).map((th: any, k: number) => (
           <div key={k} className="card">
             <h3><span className="fr">{th.title?.fr}</span> <span className="gloss">{tx(lang, th.title)}</span></h3>
-            <div className="theme-words">{th.words.map((w: any, j: number) => <span key={j}><span className="fr">{w.fr}</span> <span className="gloss">{tx(lang, w)}</span></span>)}</div>
+            <div className="theme-words">{th.words.map((w: any, j: number) => <span key={j}><Say text={w.fr} /><span className="fr">{w.fr}</span> <span className="gloss">{tx(lang, w)}</span></span>)}</div>
           </div>
         ))
       )}
