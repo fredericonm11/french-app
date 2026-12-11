@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+# Textbook content is copyrighted: never commit it. It lives in private Supabase storage.
+public/content
+public/audio
+public/c
+tsconfig.tsbuildinfo
