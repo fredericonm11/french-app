@@ -97,7 +97,7 @@ export function Lesson({ item, book, progress, setP, onAddCards }: any) {
         <section>
           <Audio path={lessonAudio('conjugaison')} label={t(lang, 'conj')} />
           {item.conjugation && <Tables tables={[].concat(item.conjugation)} />}
-          {item.grammar.map((g: any, k: number) => <GrammarPoint key={k} g={g} />)}
+          {item.grammar.map((g: any, k: number) => <GrammarPoint key={k} g={g} book={book} />)}
         </section>
       )}
 
@@ -142,16 +142,30 @@ export function Lesson({ item, book, progress, setP, onAddCards }: any) {
   )
 }
 
-export function GrammarPoint({ g }: any) {
+export function GrammarPoint({ g, book }: any) {
   const lang = useLang()
   return (
     <div className="card grammar">
       <h3>{g.n ? <span className="num">{g.n}</span> : null}<span className="fr">{g.title?.fr}</span> <span className="gloss">{tx(lang, g.title)}</span></h3>
+      {book && g.audio && <Audio path={trackPath(book, g.audio)} />}
       {g.tables && <Tables tables={g.tables} />}
       {g.body && <div className="pre">{tx(lang, g.body)}</div>}
       {(g.tips || []).map((tp: any, k: number) => <div key={k} className="tip pre">💡 {tx(lang, tp)}</div>)}
     </div>
   )
+}
+
+// French letter names, so the 🔊 on the alphabet table says "bé", "ache", "i grec"...
+const LETTERS: Record<string, string> = { a: 'a', b: 'bé', c: 'cé', d: 'dé', e: 'e', f: 'effe', g: 'gé', h: 'ache', i: 'i', j: 'ji', k: 'ka', l: 'elle', m: 'emme', n: 'enne', o: 'o', p: 'pé', q: 'ku', r: 'erre', s: 'esse', t: 'té', u: 'u', v: 'vé', w: 'double vé', x: 'ixe', y: 'i grec', z: 'zède' }
+// Which table cells get a 🔊: French words and letters, not sound/spelling/translation columns.
+function sayable(header: any, cell: any): string | null {
+  if (typeof cell !== 'string' || !cell.trim()) return null
+  const h = typeof header === 'string' ? header : header ? Object.values(header).join(' ') : ''
+  const m = cell.trim().match(/^([A-Z])\s+([a-z])$/)
+  if (m && m[1].toLowerCase() === m[2]) return LETTERS[m[2]]
+  if (/sound|prononciation|spelling|rule|règle|中文|english|structure|音素|字母|规则|读音|ending|词尾/i.test(h)) return null
+  if (/[\u4e00-\u9fff]/.test(cell) || /^\s*[\[/]/.test(cell) || !/[a-zA-Zà-ÿ]{2}/.test(cell)) return null
+  return cell
 }
 
 export function Tables({ tables }: { tables: any[] }) {
@@ -173,7 +187,12 @@ export function Tables({ tables }: { tables: any[] }) {
           <table key={k} className="gtable">
             {tb.title && <caption>{typeof tb.title === 'string' ? tb.title : tx(lang, tb.title)}</caption>}
             {tb.headers && <thead><tr>{tb.headers.map((h: any, i: number) => <th key={i}>{typeof h === 'string' ? h : tx(lang, h)}</th>)}</tr></thead>}
-            <tbody>{rows.map((r: any, j: number) => <tr key={j}>{(Array.isArray(r) ? r : Object.values(r)).map((c: any, i: number) => <td key={i} className="fr">{typeof c === 'object' && c ? tx(lang, c) || JSON.stringify(c) : String(c)}</td>)}</tr>)}</tbody>
+            <tbody>{rows.map((r: any, j: number) => <tr key={j}>{(Array.isArray(r) ? r : Object.values(r)).map((c: any, i: number) => {
+              const txt = typeof c === 'object' && c ? tx(lang, c) || JSON.stringify(c) : String(c)
+              const fr = typeof c === 'object' && c ? c.fr : c
+              const say = sayable(tb.headers?.[i], fr)
+              return <td key={i} className="fr">{say && <Say text={say} />}{txt}</td>
+            })}</tr>)}</tbody>
           </table>
         )
       })}
