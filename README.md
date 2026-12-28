@@ -9,6 +9,11 @@ personal use: it is **not** in this repository. It lives in a private Supabase s
     cp -r <audio folder> public/audio/book1    # optional; names like 001.mp3, lecon-01-vocabulaire.mp3
     npm run dev
 
+## Carnet (daily notes)
+One file per day, `YYYY-MM-DD.json`: `{ title, words[], sentences[], grammar[] }` (fields: see `src/components/Notebook.tsx`).
+    node scripts/notes.mjs ../data/notes                                # local
+    SITE_PASSWORD=… node scripts/notes.mjs ../data/notes <gh-pages checkout>   # encrypts c/notes.bin; commit and push it
+
 ## Production
 1. Supabase: new project → SQL editor → run `supabase/schema.sql`.
    Authentication → Providers → Email: turn **off** "Allow new users to sign up". Add the two users under Authentication → Users.

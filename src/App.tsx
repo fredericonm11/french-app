@@ -5,6 +5,7 @@ import { Lang, LangCtx, t, tx } from './i18n'
 import { Lesson } from './components/Lesson'
 import { Review } from './components/Review'
 import { Glossary, GrammarRef, Conjugation } from './components/Reference'
+import { Notebook } from './components/Notebook'
 import { isDue, newCard } from './srs'
 
 const useHash = () => {
@@ -19,6 +20,7 @@ export default function App() {
   const [user, setUser] = useState<be.User | null | undefined>(undefined)
   const [raw, setContent] = useState<any>(null)
   const content = useMemo(() => (raw && lang === 'en' ? englishContent(raw) : raw), [raw, lang])
+  const [notes, setNotes] = useState<{ days: any[] } | null>(null)
   const [progress, setProgress] = useState<be.Progress>({})
   const [book, setBook] = useState<number>(Number(localStorage.getItem('bj.book') || 1))
   const [books, setBooks] = useState<number[]>([1])
@@ -31,6 +33,7 @@ export default function App() {
   useEffect(() => {
     if (!user || !unlocked) return
     be.availableBooks().then(setBooks).catch(() => {})
+    be.loadNotes().then(setNotes).catch((e) => { setNotes({ days: [] }); setErr(String(e.message || e)) })
     be.loadProgress(user).then(setProgress).catch((e) => setErr(String(e.message || e)))
   }, [user, unlocked])
   useEffect(() => {
@@ -67,6 +70,7 @@ export default function App() {
         <nav className="mainnav">
           <a className={!route ? 'on' : ''} onClick={() => go('')}>{t(lang, 'home')}</a>
           <a className={route === 'review' ? 'on' : ''} onClick={() => go('review')}>{t(lang, 'review')}{dueN > 0 && <span className="pill">{dueN}</span>}</a>
+          <a className={route === 'carnet' ? 'on' : ''} onClick={() => go('carnet')}>{t(lang, 'notebook')}</a>
           <a className={route === 'glossary' ? 'on' : ''} onClick={() => go('glossary')}>{t(lang, 'glossary')}</a>
           <a className={route === 'grammar' ? 'on' : ''} onClick={() => go('grammar')}>{t(lang, 'grammarRef')}</a>
           <a className={route === 'conj' ? 'on' : ''} onClick={() => go('conj')}>{t(lang, 'conj')}</a>
@@ -83,10 +87,11 @@ export default function App() {
       </header>
       <main>
         {err && <div className="error">{err}</div>}
-        {!content && !err && <p className="muted">{t(lang, 'loading')}</p>}
+        {(route === 'carnet' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
         {content && !route && <Home content={content} progress={progress} lang={lang} dueN={dueN} name={user.name} />}
         {content && item && <Lesson key={item.id} item={item} book={content.book} progress={progress} setP={setP} onAddCards={addCards} />}
-        {content && route === 'review' && <Review content={content} progress={progress} setP={setP} goLesson={(id: string) => go('l/' + id)} />}
+        {notes && route === 'carnet' && <Notebook notes={notes} progress={progress} onAddCards={addCards} />}
+        {content && notes && route === 'review' && <Review content={content} notes={notes} progress={progress} setP={setP} goLesson={(id: string) => go(id === 'carnet' ? id : 'l/' + id)} />}
         {content && route === 'glossary' && <Glossary content={content} goLesson={(id: string) => go('l/' + id)} />}
         {content && route === 'grammar' && <GrammarRef content={content} />}
         {content && route === 'conj' && <Conjugation content={content} />}

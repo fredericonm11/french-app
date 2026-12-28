@@ -1,0 +1,82 @@
+import { useMemo, useState } from 'react'
+import { Say } from '../speak'
+import { useLang, t, tx, Lang } from '../i18n'
+import { loose } from '../check'
+
+// "Carnet": what was learned outside the textbook, one entry per day.
+// A word or sentence is { fr, ipa, zh, en, pos?, wrote?, fix?{zh,en}, example?{fr,ipa,zh,en} };
+// `wrote` is set only when the handwritten note had a mistake.
+const dayLabel = (lang: Lang, d: string) =>
+  new Date(d + 'T12:00:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
+function Entry({ e }: any) {
+  const lang = useLang()
+  return (
+    <div className="note-entry">
+      <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
+      <div className="gloss">{tx(lang, e)}</div>
+      {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
+      {e.example && (
+        <div className="note-ex"><Say text={e.example.fr} /><span className="fr">{e.example.fr}</span>{e.example.ipa && <span className="ipa"> [{e.example.ipa}]</span>}
+          <div className="gloss small">{tx(lang, e.example)}</div></div>
+      )}
+    </div>
+  )
+}
+
+export function Notebook({ notes, progress, onAddCards }: any) {
+  const lang = useLang()
+  const [q, setQ] = useState('')
+  const [view, setView] = useState<'days' | 'words' | 'fixes'>('days')
+  const days: any[] = notes.days
+  const s = loose(q)
+  const match = (e: any) => !s || [e.fr, e.en, e.wrote].some((x) => loose(x).includes(s)) || (e.zh || '').includes(q.trim())
+  const entries = useMemo(() => days.flatMap((d) => [...(d.words || []), ...(d.sentences || [])]), [days])
+  const words = useMemo(() => {
+    const m = new Map<string, any>()
+    for (const d of days) for (const w of d.words || []) if (!m.has(w.fr)) m.set(w.fr, w)
+    return [...m.values()].sort((a, b) => a.fr.localeCompare(b.fr, 'fr'))
+  }, [days])
+  const fixes = entries.filter((e) => e.wrote)
+  const hitGrammar = (g: any) => !s || [g.title?.fr, g.title?.en, g.body?.en].some((x) => loose(x).includes(s)) || `${g.title?.zh}${g.body?.zh}`.includes(q.trim())
+
+  const head = <h2><span className="fr">Carnet</span> <span className="gloss">{t(lang, 'notebook')}</span></h2>
+  if (!days.length) return <div className="ref">{head}<div className="card">{t(lang, 'noNotes')}</div></div>
+
+  return (
+    <div className="ref">
+      {head}
+      <div className="row">
+        <input className="search" placeholder={t(lang, 'search')} value={q} onChange={(e) => setQ(e.target.value)} autoCapitalize="off" />
+        <nav className="tabs inline">
+          <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t(lang, 'byDay')} ({days.length})</button>
+          <button className={view === 'words' ? 'on' : ''} onClick={() => setView('words')}>{t(lang, 'allWords')} ({words.length})</button>
+          <button className={view === 'fixes' ? 'on' : ''} onClick={() => setView('fixes')}>{t(lang, 'corrections')} ({fixes.length})</button>
+        </nav>
+      </div>
+      {view === 'words' && <div className="card">{words.filter(match).map((w) => <Entry key={w.fr} e={w} />)}</div>}
+      {view === 'fixes' && <div className="card">{fixes.length ? fixes.filter(match).map((e, k) => <Entry key={k} e={e} />) : t(lang, 'noFixes')}</div>}
+      {view === 'days' && days.map((d) => {
+        const ws = (d.words || []).filter(match), ss = (d.sentences || []).filter(match), gs = (d.grammar || []).filter(hitGrammar)
+        if (!ws.length && !ss.length && !gs.length) return null
+        const added = (d.words || []).every((w: any) => progress['card:' + w.fr])
+        return (
+          <section key={d.date} className="card">
+            <div className="kicker">{dayLabel(lang, d.date)}</div>
+            {d.title && <h3><span className="fr">{d.title.fr}</span> <span className="gloss">{tx(lang, d.title)}</span></h3>}
+            {ws.length > 0 && <>
+              <div className="row between"><b>{t(lang, 'vocabulary')}</b>
+                <button disabled={added} onClick={() => onAddCards(d.words)}>{added ? '✓ ' + t(lang, 'added') : '+ ' + t(lang, 'addCards')}</button></div>
+              {ws.map((e: any, k: number) => <Entry key={k} e={e} />)}
+            </>}
+            {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b>{ss.map((e: any, k: number) => <Entry key={k} e={e} />)}</>}
+            {gs.length > 0 && <><b className="note-h">{t(lang, 'grammar')}</b>{gs.map((g: any, k: number) => (
+              <div key={k} className="note-entry"><b className="fr">{g.title?.fr}</b> <span className="gloss">{tx(lang, g.title)}</span><div className="pre">{tx(lang, g.body)}</div>
+                {(g.examples || []).map((e: any, j: number) => <div key={j} className="note-ex"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>} <span className="gloss small">{tx(lang, e)}</span></div>)}
+              </div>))}</>}
+          </section>
+        )
+      })}
+    </div>
+  )
+}

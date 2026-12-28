@@ -19,6 +19,9 @@ const S = {
   yourTurn: ['口头或书面练习，可对照示例。', 'Practise aloud or in writing; compare with the model.'],
   unofficial: ['答案非官方', 'unofficial answer'], progress: ['进度', 'Progress'], who: ['你是谁？', "Who's learning?"],
   newProfile: ['新名字', 'New name'], go: ['开始', 'Start'], loading: ['加载中…', 'Loading…'], score: ['得分', 'Score'],
+  notebook: ['我的笔记', 'My notes'], byDay: ['按日期', 'By day'], allWords: ['全部单词', 'All words'], corrections: ['改正', 'Corrections'],
+  sentences: ['句子', 'Sentences'], noFixes: ['没有错误，太棒了！', 'No mistakes so far. Bravo !'],
+  noNotes: ['还没有笔记。把今天的笔记拍照发给 Claude，检查后会显示在这里。', 'No notes yet. Send Claude a photo of today\'s notes and they will appear here once checked.'],
   learnNew: ['学新词', 'Learn new'], streak: ['连续天数', 'Day streak'], wordsKnown: ['已掌握单词', 'Words learned'],
   exDone: ['完成练习', 'Exercises done'], continue: ['继续学习', 'Continue'], all: ['全部', 'All'],
 } as const

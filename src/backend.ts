@@ -112,6 +112,18 @@ export async function loadContent(book: number): Promise<any> {
   if (!r.ok) throw new Error('content not found: run npm run content')
   return r.json()
 }
+// Daily notes (Carnet). A site without notes yet simply has no file, which is not an error.
+export async function loadNotes(): Promise<{ days: any[] }> {
+  const none = { days: [] }
+  if (sb) { const { data } = await sb.storage.from('content').download('notes.json'); return data ? JSON.parse(await data.text()) : none }
+  // no-cache: notes change daily, so always check for a newer file.
+  const r = await fetch(mode === 'locked' ? 'c/notes.bin' : '/content/notes.json', { cache: 'no-cache' })
+  if (r.status === 404 || r.headers.get('content-type')?.includes('text/html')) return none
+  if (!r.ok) throw new Error('notes: HTTP ' + r.status)
+  if (mode !== 'locked') return r.json()
+  await restoreKey()
+  return JSON.parse(new TextDecoder().decode(await decrypt(new Uint8Array(await r.arrayBuffer()))))
+}
 const urlCache = new Map<string, string>()
 export async function audioUrl(path: string): Promise<string> {
   if (mode === 'locked') {

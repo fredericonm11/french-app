@@ -164,7 +164,11 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 
 @media (max-width: 640px) {
   .topbar { gap: .4rem; padding: .5rem .7rem; }
-  .mainnav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .brand { font-size: 1rem; }
+  .top-right { gap: .3rem; }
+  .top-right .book-pick, .top-right .user { padding: .3rem .45rem; font-size: .85rem; }
+  .lang-switch button { padding: .3rem .5rem; font-size: .85rem; }
+  .mainnav { order: 3; flex: 0 0 100%; overflow-x: auto; flex-wrap: nowrap; }
   .mainnav a { white-space: nowrap; }
   .tabs { top: 92px; }
   main { padding: 1rem .8rem 4rem; }
@@ -177,3 +181,10 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 .tracks { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: .2rem 0 .8rem; }
 .say { border: 0; background: none; cursor: pointer; font-size: .95rem; padding: 0 .35rem 0 0; opacity: .55; vertical-align: baseline; }
 .say:hover { opacity: 1; }
+.note-entry { padding: .55rem 0; border-bottom: 1px solid #f0ece5; }
+.note-entry:last-child { border-bottom: 0; }
+.note-fr { font-size: 1.05rem; }
+.note-h { display: block; margin-top: 1rem; }
+.note-fix { background: #fff4d6; border-radius: 8px; padding: .35rem .7rem; margin-top: .3rem; }
+.note-fix s { color: var(--red); }
+.note-ex { border-left: 3px solid var(--blue-soft); padding-left: .6rem; margin-top: .35rem; }

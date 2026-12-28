@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react'
 import { useLang, t, tx } from '../i18n'
 import { Card, grade, isDue, newCard } from '../srs'
 
-export function Review({ content, progress, setP, goLesson }: any) {
+export function Review({ content, notes, progress, setP, goLesson }: any) {
   const lang = useLang()
   const words = useMemo(() => {
     const m = new Map<string, any>()
+    for (const d of notes.days) for (const w of d.words || []) if (!m.has(w.fr)) m.set(w.fr, { ...w, lesson: 'carnet' })
     for (const u of content.units) for (const it of u.items) for (const w of it.vocabulary || []) if (!m.has(w.fr)) m.set(w.fr, { ...w, lesson: it.id })
     return m
-  }, [content])
+  }, [content, notes])
   const due = useMemo(() => Object.entries(progress).filter(([k, v]: any) => k.startsWith('card:') && isDue(v as Card)).map(([k]) => k.slice(5)).filter((w) => words.has(w)), [])
   const [queue, setQueue] = useState<string[]>(due)
   const [flip, setFlip] = useState(false)
@@ -53,7 +54,7 @@ export function Review({ content, progress, setP, goLesson }: any) {
         {flip && (
           <div className="back">
             {reverse ? <div className="fr huge">{cur.fr}</div> : <div className="gloss huge">{tx(lang, cur)}</div>}
-            <div className="small">{cur.pos} {cur.ipa && `[${cur.ipa}]`} · <a onClick={(e) => { e.stopPropagation(); goLesson(cur.lesson) }}>{t(lang, 'lesson', { n: cur.lesson })}</a></div>
+            <div className="small">{cur.pos} {cur.ipa && `[${cur.ipa}]`} · <a onClick={(e) => { e.stopPropagation(); goLesson(cur.lesson) }}>{cur.lesson === 'carnet' ? t(lang, 'notebook') : t(lang, 'lesson', { n: cur.lesson })}</a></div>
           </div>
         )}
         <button className="speak" onClick={(e) => { e.stopPropagation(); speak(cur.fr) }}>🔊</button>
