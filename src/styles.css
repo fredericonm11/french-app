@@ -204,5 +204,5 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 .pad .note-fr .fr { font-weight: 600; }
 .pad .note-fix { padding: 0 .4rem; margin: 0 -.4rem; }
 .pad .note-ex { margin-top: 0; }
-.pad .ipa { display: inline-block; }
+.pad .ipa { display: inline-block; margin-left: .3rem; }
 @media (max-width: 640px) { .pads { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .6rem; } .pad { padding-left: .6rem; padding-right: .6rem; } }
