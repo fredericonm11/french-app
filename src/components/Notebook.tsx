@@ -4,7 +4,7 @@ import { useLang, t, tx, Lang } from '../i18n'
 import { loose } from '../check'
 
 // "Carnet": what was learned outside the textbook, one entry per day.
-// A word or sentence is { fr, ipa, zh, en, pos?, wrote?, fix?{zh,en}, example?{fr,ipa,zh,en} };
+// A word or sentence is { fr, ipa, zh, en, pos?, wrote?, fix?{zh,en}, tip?{zh,en}, example?{fr,ipa,zh,en} };
 // `wrote` is set only when the handwritten note had a mistake.
 const dayLabel = (lang: Lang, d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -16,6 +16,7 @@ function Entry({ e }: any) {
       <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
       <div className="gloss">{tx(lang, e)}</div>
       {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
+      {e.tip && <div className="small">💡 {tx(lang, e.tip)}</div>}
       {e.example && (
         <div className="note-ex"><Say text={e.example.fr} /><span className="fr">{e.example.fr}</span>{e.example.ipa && <span className="ipa"> [{e.example.ipa}]</span>}
           <div className="gloss small">{tx(lang, e.example)}</div></div>
