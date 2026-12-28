@@ -1,0 +1,20 @@
+[
+ {"id":"family","fr":"La famille","zh":"家庭成员","en":"Family"},
+ {"id":"people","fr":"Les gens","zh":"人物与职业","en":"People and jobs"},
+ {"id":"greetings","fr":"Saluer et remercier","zh":"问候与礼貌","en":"Greetings and politeness"},
+ {"id":"food","fr":"Manger et boire","zh":"饮食","en":"Food and drink"},
+ {"id":"home","fr":"La maison","zh":"家与物品","en":"Home and objects"},
+ {"id":"clothes","fr":"Les vêtements","zh":"衣服","en":"Clothes"},
+ {"id":"animals","fr":"Les animaux","zh":"动物","en":"Animals"},
+ {"id":"places","fr":"Les lieux et les voyages","zh":"地点与旅行","en":"Places and travel"},
+ {"id":"study","fr":"L'école et le travail","zh":"学习与工作","en":"School and work"},
+ {"id":"leisure","fr":"Les loisirs","zh":"休闲","en":"Free time"},
+ {"id":"body","fr":"Le corps et la santé","zh":"身体与健康","en":"Body and health"},
+ {"id":"time","fr":"Le temps","zh":"时间与天气","en":"Time and weather"},
+ {"id":"numbers","fr":"Les nombres","zh":"数字","en":"Numbers"},
+ {"id":"verbs","fr":"Les verbes","zh":"动词","en":"Verbs"},
+ {"id":"describing","fr":"Décrire","zh":"描述","en":"Describing words"},
+ {"id":"pronouns","fr":"Les pronoms","zh":"代词","en":"Pronouns"},
+ {"id":"basics","fr":"Les petits mots","zh":"常用小词","en":"Little words"},
+ {"id":"other","fr":"Autres","zh":"其他","en":"Other"}
+]

@@ -188,3 +188,5 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 .note-fix { background: #fff4d6; border-radius: 8px; padding: .35rem .7rem; margin-top: .3rem; }
 .note-fix s { color: var(--red); }
 .note-ex { border-left: 3px solid var(--blue-soft); padding-left: .6rem; margin-top: .35rem; }
+.note-cat { margin-top: .8rem; }
+.note-cat h4 { margin: 0; padding: .3rem .7rem; background: var(--blue-soft); border-radius: 8px; font-size: 1rem; }

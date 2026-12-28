@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { Say } from '../speak'
 import { useLang, t, tx, Lang } from '../i18n'
 import { loose } from '../check'
+import cats from '../categories.json'
 
 // "Carnet": what was learned outside the textbook, one entry per day.
-// A word or sentence is { fr, ipa, zh, en, pos?, wrote?, fix?{zh,en}, tip?{zh,en}, example?{fr,ipa,zh,en} };
+// A word or sentence is { fr, ipa, zh, en, pos?, cat (words only, an id from categories.json), wrote?, fix?{zh,en}, tip?{zh,en}, example?{fr,ipa,zh,en} };
 // `wrote` is set only when the handwritten note had a mistake.
 const dayLabel = (lang: Lang, d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -23,6 +24,21 @@ function Entry({ e }: any) {
       )}
     </div>
   )
+}
+
+// Words under their theme (family, food...), in the order of categories.json.
+function Grouped({ words }: { words: any[] }) {
+  const lang = useLang()
+  const known = new Set(cats.map((c) => c.id))
+  return <>{cats.map((c) => {
+    const ws = words.filter((w) => (known.has(w.cat) ? w.cat : 'other') === c.id)
+    return ws.length > 0 && (
+      <div key={c.id} className="note-cat">
+        <h4><span className="fr">{c.fr}</span> <span className="gloss">{tx(lang, c)}</span></h4>
+        {ws.map((w) => <Entry key={w.fr} e={w} />)}
+      </div>
+    )
+  })}</>
 }
 
 export function Notebook({ notes, progress, onAddCards }: any) {
@@ -55,7 +71,7 @@ export function Notebook({ notes, progress, onAddCards }: any) {
           <button className={view === 'fixes' ? 'on' : ''} onClick={() => setView('fixes')}>{t(lang, 'corrections')} ({fixes.length})</button>
         </nav>
       </div>
-      {view === 'words' && <div className="card">{words.filter(match).map((w) => <Entry key={w.fr} e={w} />)}</div>}
+      {view === 'words' && <div className="card"><Grouped words={words.filter(match)} /></div>}
       {view === 'fixes' && <div className="card">{fixes.length ? fixes.filter(match).map((e, k) => <Entry key={k} e={e} />) : t(lang, 'noFixes')}</div>}
       {view === 'days' && days.map((d) => {
         const ws = (d.words || []).filter(match), ss = (d.sentences || []).filter(match), gs = (d.grammar || []).filter(hitGrammar)
@@ -68,7 +84,7 @@ export function Notebook({ notes, progress, onAddCards }: any) {
             {ws.length > 0 && <>
               <div className="row between"><b>{t(lang, 'vocabulary')}</b>
                 <button disabled={added} onClick={() => onAddCards(d.words)}>{added ? '✓ ' + t(lang, 'added') : '+ ' + t(lang, 'addCards')}</button></div>
-              {ws.map((e: any, k: number) => <Entry key={k} e={e} />)}
+              <Grouped words={ws} />
             </>}
             {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b>{ss.map((e: any, k: number) => <Entry key={k} e={e} />)}</>}
             {gs.length > 0 && <><b className="note-h">{t(lang, 'grammar')}</b>{gs.map((g: any, k: number) => (

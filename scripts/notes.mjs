@@ -11,11 +11,13 @@ if (!dir) { console.error('usage: node scripts/notes.mjs <notesDir> [siteDir]');
 const days = fs.readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse()
   .map((f) => ({ ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), date: f.slice(0, 10) }))
 
+const cats = new Set(JSON.parse(fs.readFileSync(new URL('../src/categories.json', import.meta.url), 'utf8')).map((c) => c.id))
 const bad = []
 const need = (day, where, e, keys) => { for (const k of keys) if (!e?.[k]) bad.push(`${day} ${where} "${e?.fr ?? '?'}": missing ${k}`) }
 for (const d of days) {
   for (const k of ['words', 'sentences']) for (const e of d[k] || []) {
     need(d.date, k, e, ['fr', 'ipa', 'zh', 'en'])
+    if (k === 'words' && !cats.has(e.cat)) bad.push(`${d.date} "${e.fr}": unknown category ${e.cat}`)
     if (e.wrote) need(d.date, `${k} fix`, { fr: e.fr, ...e.fix }, ['zh', 'en'])
     if (e.example) need(d.date, `${k} example`, e.example, ['fr', 'ipa', 'zh', 'en'])
   }
