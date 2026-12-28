@@ -190,3 +190,19 @@ h2.part { color: var(--blue); margin-top: 2rem; }
 .note-ex { border-left: 3px solid var(--blue-soft); padding-left: .6rem; margin-top: .35rem; }
 .note-cat { margin-top: .8rem; }
 .note-cat h4 { margin: 0; padding: .3rem .7rem; background: var(--blue-soft); border-radius: 8px; font-size: 1rem; }
+
+/* Carnet entries: small note-pad sheets, several per row. Text sits on lines 1.5rem apart. */
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .9rem; margin: .7rem 0 1.2rem; }
+.pads.wide { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.pad { position: relative; min-width: 0; padding: 1.75rem .8rem .75rem; border: 1px solid #eadfbe; border-radius: 4px 4px 10px 4px; overflow-wrap: anywhere;
+  background: radial-gradient(circle at 50% 50%, #fff 0 3px, transparent 3.6px) 0 0 / 18px 1.1rem round no-repeat,
+    linear-gradient(#d9695f, #d9695f) 0 0 / 100% 1.1rem no-repeat,
+    repeating-linear-gradient(transparent 0 calc(1.5rem - 1px), #dfe8f3 calc(1.5rem - 1px) 1.5rem) 0 1.75rem / 100% 100% no-repeat, #fffdf3;
+  box-shadow: 0 1px 2px rgba(20,30,50,.12), 2px 4px 8px rgba(20,30,50,.08); }
+.pad, .pad * { line-height: 1.5rem; }
+.pad .note-fr { font-size: 1.1rem; }
+.pad .note-fr .fr { font-weight: 600; }
+.pad .note-fix { padding: 0 .4rem; margin: 0 -.4rem; }
+.pad .note-ex { margin-top: 0; }
+.pad .ipa { display: inline-block; }
+@media (max-width: 640px) { .pads { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .6rem; } .pad { padding-left: .6rem; padding-right: .6rem; } }

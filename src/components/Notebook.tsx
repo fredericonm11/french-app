@@ -13,7 +13,7 @@ const dayLabel = (lang: Lang, d: string) =>
 function Entry({ e }: any) {
   const lang = useLang()
   return (
-    <div className="note-entry">
+    <div className="pad">
       <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
       <div className="gloss">{tx(lang, e)}</div>
       {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
@@ -35,7 +35,7 @@ function Grouped({ words }: { words: any[] }) {
     return ws.length > 0 && (
       <div key={c.id} className="note-cat">
         <h4><span className="fr">{c.fr}</span> <span className="gloss">{tx(lang, c)}</span></h4>
-        {ws.map((w) => <Entry key={w.fr} e={w} />)}
+        <div className="pads">{ws.map((w) => <Entry key={w.fr} e={w} />)}</div>
       </div>
     )
   })}</>
@@ -72,7 +72,7 @@ export function Notebook({ notes, progress, onAddCards }: any) {
         </nav>
       </div>
       {view === 'words' && <div className="card"><Grouped words={words.filter(match)} /></div>}
-      {view === 'fixes' && <div className="card">{fixes.length ? fixes.filter(match).map((e, k) => <Entry key={k} e={e} />) : t(lang, 'noFixes')}</div>}
+      {view === 'fixes' && <div className="card">{fixes.length ? <div className="pads">{fixes.filter(match).map((e, k) => <Entry key={k} e={e} />)}</div> : t(lang, 'noFixes')}</div>}
       {view === 'days' && days.map((d) => {
         const ws = (d.words || []).filter(match), ss = (d.sentences || []).filter(match), gs = (d.grammar || []).filter(hitGrammar)
         if (!ws.length && !ss.length && !gs.length) return null
@@ -86,7 +86,7 @@ export function Notebook({ notes, progress, onAddCards }: any) {
                 <button disabled={added} onClick={() => onAddCards(d.words)}>{added ? '✓ ' + t(lang, 'added') : '+ ' + t(lang, 'addCards')}</button></div>
               <Grouped words={ws} />
             </>}
-            {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b>{ss.map((e: any, k: number) => <Entry key={k} e={e} />)}</>}
+            {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b><div className="pads wide">{ss.map((e: any, k: number) => <Entry key={k} e={e} />)}</div></>}
             {gs.length > 0 && <><b className="note-h">{t(lang, 'grammar')}</b>{gs.map((g: any, k: number) => (
               <div key={k} className="note-entry"><b className="fr">{g.title?.fr}</b> <span className="gloss">{tx(lang, g.title)}</span><div className="pre">{tx(lang, g.body)}</div>
                 {(g.examples || []).map((e: any, j: number) => <div key={j} className="note-ex"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>} <span className="gloss small">{tx(lang, e)}</span></div>)}
