@@ -10,41 +10,48 @@ import cats from '../categories.json'
 const dayLabel = (lang: Lang, d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-function Entry({ e }: any) {
+// A note-pad sheet. Closed, every sheet is the same height; `all` opens the tips and examples of every sheet.
+function Entry({ e, all }: any) {
   const lang = useLang()
+  const [mine, setMine] = useState(false)
+  const more = e.tip || e.example || (e.wrote && e.fix)
+  const open = all || mine
   return (
-    <div className="pad">
-      <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
-      <div className="gloss">{tx(lang, e)}</div>
-      {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
-      {e.tip && <div className="small">💡 {tx(lang, e.tip)}</div>}
-      {e.example && (
-        <div className="note-ex"><Say text={e.example.fr} /><span className="fr">{e.example.fr}</span>{e.example.ipa && <span className="ipa"> [{e.example.ipa}]</span>}
+    <div className={'pad' + (more && !open ? ' closed' : '')}>
+      <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span></div>
+      <div className="note-ipa">{e.ipa && <span className="ipa">[{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
+      <div className="gloss" title={tx(lang, e)}>{tx(lang, e)}</div>
+      {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{open && e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
+      {open && e.tip && <div className="small">💡 {tx(lang, e.tip)}</div>}
+      {open && e.example && (
+        <div className="note-ex"><Say text={e.example.fr} /><span className="fr">{e.example.fr}</span>{e.example.ipa && <div className="ipa">[{e.example.ipa}]</div>}
           <div className="gloss small">{tx(lang, e.example)}</div></div>
       )}
+      {more && !all && <button className="note-more" aria-expanded={open} onClick={() => setMine(!mine)}>{open ? t(lang, 'less') + ' ▴' : `💡 ${t(lang, 'more')} ▾`}</button>}
     </div>
   )
 }
 
 // Words under their theme (family, food...), in the order of categories.json.
-function Grouped({ words }: { words: any[] }) {
+function Grouped({ words, all }: { words: any[]; all: boolean }) {
   const lang = useLang()
   const known = new Set(cats.map((c) => c.id))
-  return <>{cats.map((c) => {
+  return <div className="cats">{cats.map((c) => {
     const ws = words.filter((w) => (known.has(w.cat) ? w.cat : 'other') === c.id)
     return ws.length > 0 && (
-      <div key={c.id} className="note-cat">
+      <div key={c.id} className={'note-cat' + (ws.length > 5 ? ' full' : '')} style={{ '--n': ws.length, '--n4': Math.min(ws.length, 4) } as any}>
         <h4><span className="fr">{c.fr}</span> <span className="gloss">{tx(lang, c)}</span></h4>
-        <div className="pads">{ws.map((w) => <Entry key={w.fr} e={w} />)}</div>
+        <div className="pads">{ws.map((w) => <Entry key={w.fr} e={w} all={all} />)}</div>
       </div>
     )
-  })}</>
+  })}</div>
 }
 
 export function Notebook({ notes, progress, onAddCards }: any) {
   const lang = useLang()
   const [q, setQ] = useState('')
   const [view, setView] = useState<'days' | 'words' | 'fixes'>('days')
+  const [all, setAll] = useState(localStorage.getItem('bj.notes.all') === '1')
   const days: any[] = notes.days
   const s = loose(q)
   const match = (e: any) => !s || [e.fr, e.en, e.wrote].some((x) => loose(x).includes(s)) || (e.zh || '').includes(q.trim())
@@ -70,9 +77,10 @@ export function Notebook({ notes, progress, onAddCards }: any) {
           <button className={view === 'words' ? 'on' : ''} onClick={() => setView('words')}>{t(lang, 'allWords')} ({words.length})</button>
           <button className={view === 'fixes' ? 'on' : ''} onClick={() => setView('fixes')}>{t(lang, 'corrections')} ({fixes.length})</button>
         </nav>
+        {view !== 'fixes' && <label className="toggle"><input type="checkbox" checked={all} onChange={(e) => { setAll(e.target.checked); localStorage.setItem('bj.notes.all', e.target.checked ? '1' : '0') }} /> {t(lang, 'showTips')}</label>}
       </div>
-      {view === 'words' && <div className="card"><Grouped words={words.filter(match)} /></div>}
-      {view === 'fixes' && <div className="card">{fixes.length ? <div className="pads">{fixes.filter(match).map((e, k) => <Entry key={k} e={e} />)}</div> : t(lang, 'noFixes')}</div>}
+      {view === 'words' && <div className="card"><Grouped words={words.filter(match)} all={all} /></div>}
+      {view === 'fixes' && <div className="card">{fixes.length ? <div className="pads">{fixes.filter(match).map((e) => <Entry key={e.fr + e.wrote} e={e} all />)}</div> : t(lang, 'noFixes')}</div>}
       {view === 'days' && days.map((d) => {
         const ws = (d.words || []).filter(match), ss = (d.sentences || []).filter(match), gs = (d.grammar || []).filter(hitGrammar)
         if (!ws.length && !ss.length && !gs.length) return null
@@ -84,9 +92,9 @@ export function Notebook({ notes, progress, onAddCards }: any) {
             {ws.length > 0 && <>
               <div className="row between"><b>{t(lang, 'vocabulary')}</b>
                 <button disabled={added} onClick={() => onAddCards(d.words)}>{added ? '✓ ' + t(lang, 'added') : '+ ' + t(lang, 'addCards')}</button></div>
-              <Grouped words={ws} />
+              <Grouped words={ws} all={all} />
             </>}
-            {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b><div className="pads wide">{ss.map((e: any, k: number) => <Entry key={k} e={e} />)}</div></>}
+            {ss.length > 0 && <><b className="note-h">{t(lang, 'sentences')}</b><div className="pads wide">{ss.map((e: any) => <Entry key={e.fr} e={e} all={all} />)}</div></>}
             {gs.length > 0 && <><b className="note-h">{t(lang, 'grammar')}</b>{gs.map((g: any, k: number) => (
               <div key={k} className="note-entry"><b className="fr">{g.title?.fr}</b> <span className="gloss">{tx(lang, g.title)}</span><div className="pre">{tx(lang, g.body)}</div>
                 {(g.examples || []).map((e: any, j: number) => <div key={j} className="note-ex"><Say text={e.fr} /><span className="fr">{e.fr}</span>{e.ipa && <span className="ipa"> [{e.ipa}]</span>} <span className="gloss small">{tx(lang, e)}</span></div>)}
