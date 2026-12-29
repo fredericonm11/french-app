@@ -18,12 +18,24 @@ for (const d of days) {
   for (const k of ['words', 'sentences']) for (const e of d[k] || []) {
     need(d.date, k, e, ['fr', 'ipa', 'zh', 'en'])
     if (k === 'words' && !cats.has(e.cat)) bad.push(`${d.date} "${e.fr}": unknown category ${e.cat}`)
+    if (e.fem || e.pos === 'adj.') need(d.date, `${k} feminine`, { ...e.fem }, ['fr', 'ipa'])
     if (e.wrote) need(d.date, `${k} fix`, { fr: e.fr, ...e.fix }, ['zh', 'en'])
     if (e.example) need(d.date, `${k} example`, e.example, ['fr', 'ipa', 'zh', 'en'])
   }
   for (const g of d.grammar || []) { need(d.date, 'grammar title', g.title, ['fr', 'zh', 'en']); need(d.date, 'grammar body', { fr: g.title?.fr, ...g.body }, ['zh', 'en']) }
 }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
+
+// A word or sentence is shown only on the first day it appears. The article doesn't count: "thé" repeats "le thé".
+const seen = new Map()
+const norm = (s) => { const n = s.normalize('NFC').toLowerCase().replace(/’/g, "'").replace(/[.!?…]/g, '').trim(); return n.replace(/^(le|la|les|un|une|des) |^l'/, '') || n }
+for (const d of [...days].reverse()) for (const k of ['words', 'sentences']) {
+  d[k] = (d[k] || []).filter((e) => {
+    const first = seen.get(norm(e.fr))
+    if (first) { console.log(`repeat hidden: ${e.fr} (${d.date}, first on ${first})`); return false }
+    seen.set(norm(e.fr), d.date); return true
+  })
+}
 
 const json = JSON.stringify({ days })
 fs.mkdirSync('public/content', { recursive: true })

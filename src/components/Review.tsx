@@ -54,10 +54,11 @@ export function Review({ content, notes, progress, setP, goLesson }: any) {
         {flip && (
           <div className="back">
             {reverse ? <div className="fr huge">{cur.fr}</div> : <div className="gloss huge">{tx(lang, cur)}</div>}
+            {cur.fem && <div className="fr">♂ {cur.fr} · ♀ {cur.fem.fr}</div>}
             <div className="small">{cur.pos} {cur.ipa && `[${cur.ipa}]`} · <a onClick={(e) => { e.stopPropagation(); goLesson(cur.lesson) }}>{cur.lesson === 'carnet' ? t(lang, 'notebook') : t(lang, 'lesson', { n: cur.lesson })}</a></div>
           </div>
         )}
-        <button className="speak" onClick={(e) => { e.stopPropagation(); speak(cur.fr) }}>🔊</button>
+        <button className="speak" onClick={(e) => { e.stopPropagation(); speak(cur.say || (cur.fem ? `${cur.fr}, ${cur.fem.fr}` : cur.fr)) }}>🔊</button>
       </div>
       {!flip ? (
         <button className="primary wide" onClick={() => setFlip(true)}>{t(lang, 'reveal')}</button>

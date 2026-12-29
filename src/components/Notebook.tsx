@@ -5,21 +5,25 @@ import { loose } from '../check'
 import cats from '../categories.json'
 
 // "Carnet": what was learned outside the textbook, one entry per day.
-// A word or sentence is { fr, ipa, zh, en, pos?, cat (words only, an id from categories.json), wrote?, fix?{zh,en}, tip?{zh,en}, example?{fr,ipa,zh,en} };
+// A word or sentence is { fr, ipa, zh, en, pos?, cat (words only, an id from categories.json), fem?{fr,ipa} (feminine form), say? (what 🔊 reads), wrote?, fix?{zh,en}, tip?{zh,en}, example?{fr,ipa,zh,en} };
 // `wrote` is set only when the handwritten note had a mistake.
 const dayLabel = (lang: Lang, d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 // A note-pad sheet. Closed, every sheet is the same height; `all` opens the tips and examples of every sheet.
+const tidy = (s: string) => s.replace(/ ([?!:;])/g, '\u00a0$1') // keep French punctuation on the same line
+const Gender = ({ f }: { f?: boolean }) => <span className={f ? 'gen f' : 'gen m'}>{f ? '♀' : '♂'}</span>
+
 function Entry({ e, all }: any) {
   const lang = useLang()
   const [mine, setMine] = useState(false)
   const more = e.tip || e.example || (e.wrote && e.fix)
   const open = all || mine
   return (
-    <div className={'pad' + (more && !open ? ' closed' : '')}>
-      <div className="note-fr"><Say text={e.fr} /><span className="fr">{e.fr}</span></div>
-      <div className="note-ipa">{e.ipa && <span className="ipa">[{e.ipa}]</span>}{e.pos && <span className="pos"> {e.pos}</span>}</div>
+    <div className={'pad' + (more ? (open ? ' open' : ' closed') : '')}>
+      <div className="note-fr"><Say text={e.say || e.fr} /><span className="fr">{tidy(e.fr)}</span>{(e.fem || e.pos === 'n.m.') && <Gender />}{!e.fem && e.pos === 'n.f.' && <Gender f />}</div>
+      {e.fem && <div className="note-fr"><Say text={e.fem.fr} /><span className="fr">{tidy(e.fem.fr)}</span><Gender f /></div>}
+      <div className="note-ipa"><span className="ipa">[{e.ipa}]{e.fem && e.fem.ipa !== e.ipa && ` · [${e.fem.ipa}]`}</span>{e.pos && <span className="pos"> {e.pos}</span>}</div>
       <div className="gloss" title={tx(lang, e)}>{tx(lang, e)}</div>
       {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{open && e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
       {open && e.tip && <div className="small">💡 {tx(lang, e.tip)}</div>}
@@ -54,7 +58,7 @@ export function Notebook({ notes, progress, onAddCards }: any) {
   const [all, setAll] = useState(localStorage.getItem('bj.notes.all') === '1')
   const days: any[] = notes.days
   const s = loose(q)
-  const match = (e: any) => !s || [e.fr, e.en, e.wrote].some((x) => loose(x).includes(s)) || (e.zh || '').includes(q.trim())
+  const match = (e: any) => !s || [e.fr, e.fem?.fr, e.en, e.wrote].some((x) => loose(x).includes(s)) || (e.zh || '').includes(q.trim())
   const entries = useMemo(() => days.flatMap((d) => [...(d.words || []), ...(d.sentences || [])]), [days])
   const words = useMemo(() => {
     const m = new Map<string, any>()

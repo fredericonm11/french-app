@@ -226,3 +226,6 @@ main.wide { max-width: 1640px; }
 @media (min-width: 1250px) { .note-cat { grid-column: span var(--n); } }
 @media (max-width: 640px) { .pads { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .6rem; } .pad { padding-left: .6rem; padding-right: .6rem; } }
 .ref .row > .toggle { margin: 0; align-self: center; }
+.gen { margin-left: .35rem; font-weight: 700; }
+.gen.m { color: #2f6fd0; } .gen.f { color: #d1478c; }
+.pads:not(:has(.pad.open)) { align-items: stretch; }
