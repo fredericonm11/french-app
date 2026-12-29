@@ -229,5 +229,22 @@ main.wide { max-width: 1640px; }
 .gen { margin-left: .35rem; font-weight: 700; }
 .gen.m { color: #2f6fd0; } .gen.f { color: #d1478c; }
 .pads:not(:has(.pad.open)) { align-items: stretch; }
-.cat-pick { margin: .8rem 0; }
-.ref .row { flex-wrap: wrap; }
+
+/* Vocabulary: a plain word list in columns. */
+main.mid { max-width: 1240px; }
+.v-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.v-head h1 { margin: 0; }
+.primary.big { padding: .7rem 1.5rem; font-size: 1.05rem; font-weight: 600; }
+.vocab-page .search { max-width: 360px; }
+.v-cols { columns: 340px; column-gap: 1rem; margin-top: 1rem; }
+.v-cols .card { break-inside: avoid; margin: 0 0 1rem; padding: .9rem 1.1rem .6rem; }
+.v-cat { display: flex; justify-content: space-between; align-items: baseline; }
+.v-cat h3 { margin: 0 0 .3rem; }
+.vocab-page ul { list-style: none; margin: 0; padding: 0; }
+.vocab-page li { border-top: 1px solid #f0ece5; }
+.v-line { display: flex; align-items: baseline; }
+.v-word { flex: 1; display: flex; justify-content: space-between; gap: 1rem; min-width: 0; border: 0; border-radius: 0; background: none; padding: .5rem 0; text-align: left; }
+.v-word .fr { font-size: 1.1rem; font-weight: 600; }
+.v-word .gloss { text-align: right; }
+.v-word:hover .fr { color: var(--blue); }
+.v-more { padding: 0 0 .6rem 1.7rem; display: grid; gap: .2rem; }

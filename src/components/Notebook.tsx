@@ -14,21 +14,18 @@ const dayLabel = (lang: Lang, d: string) =>
 const tidy = (s: string) => s.replace(/ ([?!:;])/g, '\u00a0$1') // keep French punctuation on the same line
 const Gender = ({ f }: { f?: boolean }) => <span className={f ? 'gen f' : 'gen m'}>{f ? '♀' : '♂'}</span>
 
-function Entry({ e, all, hide }: any) {
+function Entry({ e, all }: any) {
   const lang = useLang()
   const [mine, setMine] = useState(false)
-  const [seen, setSeen] = useState(false)
-  const secret = hide && !seen // self-test: the meaning stays covered until clicked
-  const more = !secret && (e.tip || e.example || (e.wrote && e.fix))
+  const more = e.tip || e.example || (e.wrote && e.fix)
   const open = all || mine
   return (
     <div className={'pad' + (more ? (open ? ' open' : ' closed') : '')}>
       <div className="note-fr"><Say text={e.say || e.fr} /><span className="fr">{tidy(e.fr)}</span>{(e.fem || e.pos === 'n.m.') && <Gender />}{!e.fem && e.pos === 'n.f.' && <Gender f />}</div>
       {e.fem && <div className="note-fr"><Say text={e.fem.fr} /><span className="fr">{tidy(e.fem.fr)}</span><Gender f /></div>}
       <div className="note-ipa"><span className="ipa">[{e.ipa}]{e.fem && e.fem.ipa !== e.ipa && ` · [${e.fem.ipa}]`}</span>{e.pos && <span className="pos"> {e.pos}</span>}</div>
-      {secret ? <button className="note-more" onClick={() => setSeen(true)}>👁 {t(lang, 'showMeaning')}</button>
-        : <div className="gloss" title={tx(lang, e)}>{tx(lang, e)}</div>}
-      {!secret && e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{open && e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
+      <div className="gloss" title={tx(lang, e)}>{tx(lang, e)}</div>
+      {e.wrote && <div className="note-fix"><s>{e.wrote}</s> → <b className="fr">{e.fr}</b>{open && e.fix && <div className="small">{tx(lang, e.fix)}</div>}</div>}
       {open && e.tip && <div className="small">💡 {tx(lang, e.tip)}</div>}
       {open && e.example && (
         <div className="note-ex"><Say text={e.example.fr} /><span className="fr">{e.example.fr}</span>{e.example.ipa && <div className="ipa">[{e.example.ipa}]</div>}
@@ -51,14 +48,14 @@ export function noteWords(notes: any): any[] {
 }
 
 // Words under their theme (family, food...), in the order of categories.json.
-export function Grouped({ words, all, hide }: { words: any[]; all: boolean; hide?: boolean }) {
+function Grouped({ words, all }: { words: any[]; all: boolean }) {
   const lang = useLang()
   return <div className="cats">{cats.map((c) => {
     const ws = words.filter((w) => catOf(w) === c.id)
     return ws.length > 0 && (
       <div key={c.id} className={'note-cat' + (ws.length > 5 ? ' full' : '')} style={{ '--n': ws.length, '--n4': Math.min(ws.length, 4) } as any}>
         <h4><span className="fr">{c.fr}</span> <span className="gloss">{tx(lang, c)}</span></h4>
-        <div className="pads">{ws.map((w) => <Entry key={w.fr} e={w} all={all} hide={hide} />)}</div>
+        <div className="pads">{ws.map((w) => <Entry key={w.fr} e={w} all={all} />)}</div>
       </div>
     )
   })}</div>

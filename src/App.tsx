@@ -87,7 +87,7 @@ export default function App() {
           <button className="user" title={t(lang, 'signOut')} onClick={() => be.signOut().then(() => { setUser(null); setContent(null); setProgress({}) })}>{user.name} ⎋</button>
         </div>
       </header>
-      <main className={route === 'carnet' || route === 'vocab' ? 'wide' : ''}>
+      <main className={route === 'carnet' ? 'wide' : route === 'vocab' ? 'mid' : ''}>
         {err && <div className="error">{err}</div>}
         {(route === 'carnet' || route === 'vocab' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
         {content && !route && <Home content={content} progress={progress} lang={lang} dueN={dueN} name={user.name} />}
