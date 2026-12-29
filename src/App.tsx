@@ -6,6 +6,7 @@ import { Lesson } from './components/Lesson'
 import { Review } from './components/Review'
 import { Glossary, GrammarRef, Conjugation } from './components/Reference'
 import { Notebook } from './components/Notebook'
+import { Vocabulary } from './components/Vocabulary'
 import { isDue, newCard } from './srs'
 
 const useHash = () => {
@@ -59,7 +60,7 @@ export default function App() {
   if (user === undefined || unlocked === undefined) return null
   if (!user || !unlocked) return <LangCtx.Provider value={lang}><Login lang={lang} LangSwitch={LangSwitch} needPw={!unlocked} onIn={() => { be.currentUser().then(setUser); be.isUnlocked().then(setUnlocked) }} /></LangCtx.Provider>
 
-  const [route, arg] = hash.split('/')
+  const [route, arg, arg2] = hash.split('/')
   const item = route === 'l' && content ? content.units.flatMap((u: any) => u.items).find((i: any) => i.id === arg) : null
   const dueN = Object.entries(progress).filter(([k, v]) => k.startsWith('card:') && isDue(v as any)).length
 
@@ -71,6 +72,7 @@ export default function App() {
           <a className={!route ? 'on' : ''} onClick={() => go('')}>{t(lang, 'home')}</a>
           <a className={route === 'review' ? 'on' : ''} onClick={() => go('review')}>{t(lang, 'review')}{dueN > 0 && <span className="pill">{dueN}</span>}</a>
           <a className={route === 'carnet' ? 'on' : ''} onClick={() => go('carnet')}>{t(lang, 'notebook')}</a>
+          <a className={route === 'vocab' ? 'on' : ''} onClick={() => go('vocab')}>{t(lang, 'myWords')}</a>
           <a className={route === 'glossary' ? 'on' : ''} onClick={() => go('glossary')}>{t(lang, 'glossary')}</a>
           <a className={route === 'grammar' ? 'on' : ''} onClick={() => go('grammar')}>{t(lang, 'grammarRef')}</a>
           <a className={route === 'conj' ? 'on' : ''} onClick={() => go('conj')}>{t(lang, 'conj')}</a>
@@ -85,13 +87,14 @@ export default function App() {
           <button className="user" title={t(lang, 'signOut')} onClick={() => be.signOut().then(() => { setUser(null); setContent(null); setProgress({}) })}>{user.name} ⎋</button>
         </div>
       </header>
-      <main className={route === 'carnet' ? 'wide' : ''}>
+      <main className={route === 'carnet' || route === 'vocab' ? 'wide' : ''}>
         {err && <div className="error">{err}</div>}
-        {(route === 'carnet' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
+        {(route === 'carnet' || route === 'vocab' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
         {content && !route && <Home content={content} progress={progress} lang={lang} dueN={dueN} name={user.name} />}
         {content && item && <Lesson key={item.id} item={item} book={content.book} progress={progress} setP={setP} onAddCards={addCards} />}
         {notes && route === 'carnet' && <Notebook notes={notes} progress={progress} onAddCards={addCards} />}
-        {content && notes && route === 'review' && <Review content={content} notes={notes} progress={progress} setP={setP} goLesson={(id: string) => go(id === 'carnet' ? id : 'l/' + id)} />}
+        {notes && route === 'vocab' && <Vocabulary notes={notes} go={go} />}
+        {content && notes && route === 'review' && <Review key={hash} practise={arg === 'notes' ? arg2 || 'all' : null} goWords={() => go('vocab')} content={content} notes={notes} progress={progress} setP={setP} goLesson={(id: string) => go(id === 'carnet' ? id : 'l/' + id)} />}
         {content && route === 'glossary' && <Glossary content={content} goLesson={(id: string) => go('l/' + id)} />}
         {content && route === 'grammar' && <GrammarRef content={content} />}
         {content && route === 'conj' && <Conjugation content={content} />}

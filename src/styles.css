@@ -229,3 +229,5 @@ main.wide { max-width: 1640px; }
 .gen { margin-left: .35rem; font-weight: 700; }
 .gen.m { color: #2f6fd0; } .gen.f { color: #d1478c; }
 .pads:not(:has(.pad.open)) { align-items: stretch; }
+.cat-pick { margin: .8rem 0; }
+.ref .row { flex-wrap: wrap; }
