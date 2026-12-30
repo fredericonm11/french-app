@@ -6,6 +6,7 @@ import { Lesson } from './components/Lesson'
 import { Review } from './components/Review'
 import { Glossary, GrammarRef, Conjugation } from './components/Reference'
 import { Notebook } from './components/Notebook'
+import { VerbChart } from './components/VerbChart'
 import { Vocabulary } from './components/Vocabulary'
 import { isDue, newCard } from './srs'
 
@@ -76,6 +77,7 @@ export default function App() {
           <a className={route === 'glossary' ? 'on' : ''} onClick={() => go('glossary')}>{t(lang, 'glossary')}</a>
           <a className={route === 'grammar' ? 'on' : ''} onClick={() => go('grammar')}>{t(lang, 'grammarRef')}</a>
           <a className={route === 'conj' ? 'on' : ''} onClick={() => go('conj')}>{t(lang, 'conj')}</a>
+          <a className={route === 'verbs' ? 'on' : ''} onClick={() => go('verbs')}>{t(lang, 'verbChart')}</a>
         </nav>
         <div className="top-right">
           {books.length > 1 && (
@@ -87,9 +89,9 @@ export default function App() {
           <button className="user" title={t(lang, 'signOut')} onClick={() => be.signOut().then(() => { setUser(null); setContent(null); setProgress({}) })}>{user.name} ⎋</button>
         </div>
       </header>
-      <main className={route === 'carnet' ? 'wide' : route === 'vocab' ? 'mid' : ''}>
+      <main className={route === 'carnet' ? 'wide' : route === 'vocab' || route === 'verbs' ? 'mid' : ''}>
         {err && <div className="error">{err}</div>}
-        {(route === 'carnet' || route === 'vocab' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
+        {route !== 'verbs' && (route === 'carnet' || route === 'vocab' ? !notes : !content) && !err && <p className="muted">{t(lang, 'loading')}</p>}
         {content && !route && <Home content={content} progress={progress} lang={lang} dueN={dueN} name={user.name} />}
         {content && item && <Lesson key={item.id} item={item} book={content.book} progress={progress} setP={setP} onAddCards={addCards} />}
         {notes && route === 'carnet' && <Notebook notes={notes} progress={progress} onAddCards={addCards} />}
@@ -97,6 +99,7 @@ export default function App() {
         {content && notes && route === 'review' && <Review key={hash} practise={arg === 'notes' ? arg2 || 'all' : null} goWords={() => go('vocab')} content={content} notes={notes} progress={progress} setP={setP} goLesson={(id: string) => go(id === 'carnet' ? id : 'l/' + id)} />}
         {content && route === 'glossary' && <Glossary content={content} goLesson={(id: string) => go('l/' + id)} />}
         {content && route === 'grammar' && <GrammarRef content={content} />}
+        {route === 'verbs' && <VerbChart />}
         {content && route === 'conj' && <Conjugation content={content} />}
       </main>
     </LangCtx.Provider>

@@ -5,7 +5,7 @@ export const useLang = () => useContext(LangCtx)
 
 const S = {
   home: ['首页', 'Home'], review: ['复习', 'Review'], glossary: ['词汇表', 'Glossary'], grammarRef: ['语法', 'Grammar'],
-  conj: ['动词变位', 'Conjugation'], signOut: ['退出', 'Sign out'], signIn: ['登录', 'Sign in'], email: ['邮箱', 'Email'],
+  conj: ['动词变位', 'Conjugation'], verbChart: ['动词总表', 'Verb chart'], signOut: ['退出', 'Sign out'], signIn: ['登录', 'Sign in'], email: ['邮箱', 'Email'],
   password: ['密码', 'Password'], unit: ['单元', 'Unit'], lesson: ['第{n}课', 'Lesson {n}'], dialogues: ['课文', 'Texts'],
   vocabulary: ['词汇', 'Vocabulary'], grammar: ['语法', 'Grammar'], notes: ['注释', 'Notes'], savoirDire: ['学会说', 'Phrases'],
   exercises: ['练习', 'Exercises'], culture: ['文化', 'Culture'], check: ['检查', 'Check'], showAnswer: ['看答案', 'Show answer'],

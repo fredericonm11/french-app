@@ -249,3 +249,41 @@ main.mid { max-width: 1240px; }
 .v-word:hover .fr { color: var(--blue); }
 .v-more { padding: 0 0 .6rem 1.7rem; display: grid; gap: .2rem; }
 .pads.wide > .pad.closed > .gloss { white-space: normal; }
+
+/* Verb chart: every mood and tense in one big card. */
+.vc { padding: 1.3rem 1.4rem; font-size: .92rem; }
+.vc h1 { margin: 0; font-size: 1.6rem; }
+.vc p { margin: .4rem 0 0; }
+.vc-jump { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.vc-jump button { padding: .25rem .75rem; font-size: .88rem; }
+.vc-sec { --c: var(--muted); border-top: 3px solid var(--c); margin-top: 1.8rem; padding-top: .7rem; scroll-margin-top: 4.5rem; }
+.vc-sec.blue { --c: var(--blue); } .vc-sec.green { --c: var(--green); } .vc-sec.amber { --c: var(--amber); } .vc-sec.red { --c: var(--red); }
+.vc-sec h2 { margin: 0; font-size: 1.3rem; color: var(--c); }
+.vc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .8rem; margin-top: .7rem; }
+.vc-grid.pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.vc-nb { white-space: nowrap; }
+.vc .vc-groups td:first-child { white-space: normal; }
+.vc-card { border: 1px solid var(--line); border-radius: 10px; padding: .75rem .9rem; min-width: 0; }
+.vc-card.wide { grid-column: 1 / -1; }
+.vc-h { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.vc-h h3 { margin: 0; font-size: 1.1rem; color: var(--c); }
+.vc-h span { font-size: .8rem; color: var(--muted); text-align: right; }
+.vc-lv { font-size: .82rem; margin-top: .2rem; }
+.vc-lv b { border: 1px solid currentColor; border-radius: 4px; padding: 0 .4rem; margin-right: .25rem; }
+.vc-lv.core { color: var(--green); } .vc-lv.boost { color: var(--blue); } .vc-lv.read { color: var(--muted); }
+.vc-key { display: grid; }
+.vc-ex { font-size: 1.12rem; font-style: italic; }
+.vc-e { font-weight: 700; color: var(--c); }
+.vc-scroll { overflow-x: auto; }
+.vc table { width: 100%; margin-top: .5rem; font-size: .88rem; }
+.vc th { text-align: left; padding: .1rem .5rem .2rem 0; }
+.vc td { padding: .1rem .5rem .1rem 0; vertical-align: top; }
+.vc td:first-child { color: var(--muted); white-space: nowrap; }
+.vc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: .5rem 1.6rem; margin-top: .7rem; }
+.vc-two > div { min-width: 0; }
+.vc-two table { margin-top: .1rem; }
+.vc-two td, .vc-two th { white-space: nowrap; }
+.vc-time { display: flex; justify-content: space-between; color: var(--muted); font-weight: 600; margin-top: .6rem; }
+.vc-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+.vc-chips span { border: 1px solid var(--line); border-radius: 6px; padding: .1rem .5rem; }
+@media (max-width: 640px) { .vc { padding: 1rem .8rem; } .vc-sec { scroll-margin-top: 6.5rem; } .vc-two table { font-size: .82rem; } .vc-two td { white-space: normal; } .vc-groups table { font-size: .8rem; } .vc-groups td, .vc-groups th { padding-right: .3rem; } }
