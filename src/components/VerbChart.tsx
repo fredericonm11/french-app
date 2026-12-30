@@ -1,6 +1,6 @@
 // One-page map of the French moods and tenses, with TCF Canada study levels.
 import { ReactNode } from 'react'
-import { Say } from '../speak'
+import { Say, canSpeak, speak } from '../speak'
 import { Lang, useLang } from '../i18n'
 
 type L = [en: string, zh: string]
@@ -15,19 +15,33 @@ const subject = (i: number, next: string, que = false) => {
 }
 const E = ({ children }: { children: ReactNode }) => <b className="vc-e">{children}</b>
 
-function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }) {
+
+// What the voice reads for one form: "il/elle" + "parle" -> "il parle", "j’" + "ai parlé" -> "j’ai parlé".
+const spoken = (subj: string, form: string) => {
+  const p = subj.replace(/\/elles?$/, '')
+  return p + (!p || p.endsWith('’') ? '' : ' ') + form
+}
+// A French form that is read aloud when clicked.
+function Hear({ say, children }: { say: string; children: ReactNode }) {
+  if (!canSpeak) return <>{children}</>
+  return <button type="button" className="vc-hear" title="Écouter" onClick={() => speak(say)}>{children}</button>
+}
+// `say` gives the spoken text per row and column (first column excluded); its columns also get a play-all button.
+function Table({ head, rows, say }: { head: ReactNode[]; rows: ReactNode[][]; say?: string[][] }) {
   return (
     <div className="vc-scroll"><table>
-      <thead><tr>{head.map((h, k) => <th key={k}>{h}</th>)}</tr></thead>
-      <tbody>{rows.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+      <thead><tr>{head.map((h, k) => <th key={k}>{say && k > 0 && <Say text={say.map((r) => r[k - 1]).join('. ').replace(/!\. /g, '! ')} />}{h}</th>)}</tr></thead>
+      <tbody>{rows.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{say && j > 0 ? <Hear say={say[k][j - 1]}>{c}</Hear> : c}</td>)}</tr>)}</tbody>
     </table></div>
   )
 }
+const ALLER = ['vais', 'vas', 'va', 'allons', 'allez', 'vont']
 const VERBS = ['', 'parler', 'finir', 'vendre']
 // Endings are space-separated, one per person; "_" means no ending.
 function Simple({ stems, ends, que }: { stems: string[]; ends: string[]; que?: boolean }) {
   return <Table head={VERBS} rows={P.map((_, i) => [subject(i, 'x', que),
-    ...stems.map((s, j) => <>{s}<E>{ends[j].split(' ')[i].replace('_', '')}</E></>)])} />
+    ...stems.map((s, j) => <>{s}<E>{ends[j].split(' ')[i].replace('_', '')}</E></>)])}
+    say={P.map((_, i) => stems.map((s, j) => spoken(subject(i, 'x', que), s + ends[j].split(' ')[i].replace('_', ''))))} />
 }
 const AGREE = ['(e)', '(e)', '(e)', '(e)s', '(e)(s)', '(e)s']
 function Compound({ avoir, etre, que }: { avoir: string; etre: string; que?: boolean }) {
@@ -36,7 +50,8 @@ function Compound({ avoir, etre, que }: { avoir: string; etre: string; que?: boo
     <div>
       <b>{l(lang, title)}</b>
       <Table head={['', ...verbs]} rows={P.map((_, i) => [subject(i, aux[i], que),
-        ...parts.map((p) => <><E>{aux[i]}</E> <span className="vc-nb">{p}{agree ? AGREE[i] : ''}</span></>)])} />
+        ...parts.map((p) => <><E>{aux[i]}</E> <span className="vc-nb">{p}{agree ? AGREE[i] : ''}</span></>)])}
+        say={P.map((_, i) => parts.map((p) => spoken(subject(i, aux[i], que), `${aux[i]} ${p}`)))} />
     </div>
   )
   return (
@@ -50,7 +65,8 @@ function Groups({ avoir, etre }: { avoir: [string, string][]; etre: [string, str
   const lang = useLang()
   const cells = (xs: [string, string][]) => xs.map(([s, e]) => <span className="vc-nb">{s}<E>{e}</E></span>)
   return <div className="vc-groups"><Table head={['', '-er', '-ir', '-re']} rows={[
-    [l(lang, ['avoir verbs', 'avoir 类']), ...cells(avoir)], [l(lang, ['être verbs', 'être 类']), ...cells(etre)]]} /></div>
+    [l(lang, ['avoir verbs', 'avoir 类']), ...cells(avoir)], [l(lang, ['être verbs', 'être 类']), ...cells(etre)]]}
+    say={[avoir, etre].map((xs) => xs.map(([s, e]) => (s + e).replace(/\(.*/, '')))} /></div>
 }
 
 const TAGS: Record<Tag, L> = {
@@ -83,7 +99,8 @@ const INDICATIF: Tense[] = [
     table: <Simple stems={['parl', 'fin', 'vend']} ends={['e es e ons ez ent', 'is is it issons issez issent', 's s _ ons ez ent']} /> },
   { name: 'Futur proche', when: NEXT, level: 'A1', tag: 'core', ex: 'je vais parler', en: 'I’m going to speak', zh: '我马上要说', pt: 'eu vou falar',
     use: ['plans, near future', '计划、不久的将来'], build: ['aller in the présent + infinitif', 'aller 的现在时 + infinitif（不定式）'],
-    table: <Table head={VERBS} rows={P.map((p, i) => [p, ...VERBS.slice(1).map((v) => <><E>{['vais', 'vas', 'va', 'allons', 'allez', 'vont'][i]}</E> {v}</>)])} /> },
+    table: <Table head={VERBS} rows={P.map((p, i) => [p, ...VERBS.slice(1).map((v) => <><E>{ALLER[i]}</E> {v}</>)])}
+      say={P.map((p, i) => VERBS.slice(1).map((v) => spoken(p, `${ALLER[i]} ${v}`)))} /> },
   { name: 'Futur simple', when: NEXT, level: 'A2', tag: 'core', ex: 'je parlerai', en: 'I will speak', zh: '我将会说', pt: 'eu falarei',
     use: ['predictions, promises', '预测、承诺'], build: ['infinitif plus the endings (-re verbs drop the e)', 'infinitif（不定式）加词尾（-re 动词去掉 e）'],
     table: <Simple stems={['parler', 'finir', 'vendr']} ends={[FUT, FUT, FUT]} /> },
@@ -108,11 +125,12 @@ const SUBJONCTIF: Tense[] = [
     build: ['ils form of the présent, minus -ent, plus the endings. For nous and vous use the nous stem: que je vienne, que nous venions', '现在时 ils 的形式去掉 -ent，加词尾。nous 和 vous 用 nous 的词干：que je vienne, que nous venions'],
     table: <Simple stems={['parl', 'finiss', 'vend']} ends={[SUBJ, SUBJ, SUBJ]} que /> },
 ]
+const ORDERS = [['tu', 'e', 'is', 's'], ['nous', 'ons', 'issons', 'ons'], ['vous', 'ez', 'issez', 'ez']]
 const IMPERATIF: Tense[] = [
   { name: 'Impératif', when: NOW, level: 'A1', tag: 'core', ex: 'parle ! parlons ! parlez !', en: 'speak! let’s speak! speak!', zh: '（你）说！我们说吧！（您/你们）说！', pt: 'fale! falemos! falem!',
     use: ['orders, advice, invitations', '命令、建议、邀请'], build: ['présent of tu, nous, vous without the pronoun. -er verbs drop the tu -s', '现在时 tu、nous、vous 的形式去掉主语。-er 动词的 tu 形式去掉 -s'],
-    table: <Table head={VERBS} rows={[['tu', 'e', 'is', 's'], ['nous', 'ons', 'issons', 'ons'], ['vous', 'ez', 'issez', 'ez']].map(([p, ...e]) =>
-      [p, ...['parl', 'fin', 'vend'].map((s, j) => <>{s}<E>{e[j]}</E></>)])} /> },
+    table: <Table head={VERBS} rows={ORDERS.map(([p, ...e]) => [p, ...['parl', 'fin', 'vend'].map((s, j) => <>{s}<E>{e[j]}</E></>)])}
+      say={ORDERS.map(([, ...e]) => ['parl', 'fin', 'vend'].map((s, j) => `${s}${e[j]} !`))} /> },
 ]
 const NO_SUBJECT: Tense[] = [
   { name: 'Infinitif', level: 'A1', tag: 'core', ex: 'parler', en: 'to speak', zh: '说', pt: 'falar',
@@ -137,6 +155,7 @@ const PLAN: [string, L, L][] = [
   ['B2+', ['passé simple', 'passé simple'], ['recognize it in reading, no need to produce it', '阅读时能认出即可，不需要会用']],
 ]
 const ETRE = 'aller venir revenir devenir arriver partir entrer rentrer sortir monter descendre retourner passer rester tomber naître mourir'.split(' ')
+const BOTH = [['monter', 'je suis monté(e)', 'j’ai monté la valise'], ['sortir', 'je suis sorti(e)', 'j’ai sorti le chien'], ['descendre', 'je suis descendu(e)', 'j’ai descendu l’escalier']]
 const IRREGULAR: [inf: string, en: string, zh: string, pt: string, present: string, part: string, fut: string, subj: string][] = [
   ['être', 'to be', '是', 'ser / estar', 'suis es est sommes êtes sont', 'été', 'je serai', 'que je sois'],
   ['avoir', 'to have', '有', 'ter', 'ai as a avons avez ont', 'eu', 'j’aurai', 'que j’aie'],
@@ -187,32 +206,33 @@ export function VerbChart() {
     { id: 'nosubj', color: 'grey', title: ['Forms with no subject', '无人称形式'], sub: ['They do not change for je, tu, il...', '不随 je、tu、il 等主语变化'], body: <Cards of={NO_SUBJECT} pairs /> },
     { id: 'aux', color: 'blue', title: ['Avoir or être?', '用 avoir 还是 être？'], sub: ['A2: learn this together with the passé composé', 'A2：和 passé composé 一起学'], body: <>
       <p>{zh ? <>大多数动词用 <b>avoir</b>。自反动词（je me suis levé）和下面 17 个动词用 <b>être</b>：</> : <>Most verbs take <b>avoir</b>. Reflexive verbs (je me suis levé) and these 17 take <b>être</b>:</>}</p>
-      <div className="vc-chips fr">{ETRE.map((v) => <span key={v}>{v}</span>)}</div>
+      <div className="vc-chips fr">{ETRE.map((v) => <span key={v}><Hear say={v}>{v}</Hear></span>)}</div>
       <Table head={zh ? ['同一动词', 'être：没有直接宾语', 'avoir：有直接宾语'] : ['Same verb', 'être: no direct object', 'avoir: direct object']}
-        rows={[['monter', 'je suis monté(e)', 'j’ai monté la valise'], ['sortir', 'je suis sorti(e)', 'j’ai sorti le chien'], ['descendre', 'je suis descendu(e)', 'j’ai descendu l’escalier']]} />
+        rows={BOTH} say={BOTH.map((r) => r.slice(1).map((x) => x.replace('(e)', '')))} />
       <p>{zh ? 'passer、rentrer 和 retourner 的用法相同。' : 'Passer, rentrer and retourner work the same way.'}</p></> },
     { id: 'irr', color: 'red', title: ['Main irregular verbs', '主要不规则动词'], sub: ['All core for the TCF. Learn each part at the level shown', '都是 TCF 的核心动词，按标出的级别学习各部分'], body:
       <div className="vc-grid">{IRREGULAR.map(([inf, en, cn, pt, pres, part, fut, subj]) => {
         const f = pres.split(' ')
         return (
           <article key={inf} className="vc-card">
-            <div className="vc-h"><h3 className="fr"><Say text={inf} />{inf}</h3><span>présent: A1</span></div>
+            <div className="vc-h"><h3 className="fr"><Say text={inf} />{inf}</h3><span><Say text={f.map((x, i) => spoken(subject(i, x), x)).join('. ')} />présent: A1</span></div>
             <Meaning en={en} zh={cn} pt={pt} />
-            <table><tbody>{[0, 1, 2].map((i) => <tr key={i}><td>{subject(i, f[i])}</td><td>{f[i]}</td><td className="gloss">{P[i + 3]}</td><td>{f[i + 3]}</td></tr>)}</tbody></table>
-            <p>Participe (A2): <E>{part}</E><br />Futur (A2): <E>{fut}</E><br />Subjonctif (B1): <E>{subj}</E></p>
+            <table><tbody>{[0, 1, 2].map((i) => <tr key={i}><td>{subject(i, f[i])}</td><td><Hear say={spoken(subject(i, f[i]), f[i])}>{f[i]}</Hear></td><td className="gloss">{P[i + 3]}</td><td><Hear say={spoken(P[i + 3], f[i + 3])}>{f[i + 3]}</Hear></td></tr>)}</tbody></table>
+            <p>Participe (A2): <Hear say={part}><E>{part}</E></Hear><br />Futur (A2): <Hear say={fut}><E>{fut}</E></Hear><br />Subjonctif (B1): <Hear say={subj}><E>{subj}</E></Hear></p>
           </article>
         )
       })}</div> },
     { id: 'traps', color: 'amber', title: ['Two traps for Portuguese speakers', '葡萄牙语母语者的两个易错点'], body: zh ? <>
-      <p><b>J’ai parlé</b> 看起来像 “tenho falado”，但意思是 “falei”。</p>
-      <p><b>法语没有将来虚拟式。</b>“Quando eu falar” 是 <i>quand je parlerai</i>，“se eu falar” 是 <i>si je parle</i>。</p></> : <>
-      <p><b>J’ai parlé</b> looks like “tenho falado”, but it means “falei”.</p>
-      <p><b>French has no future subjunctive.</b> “Quando eu falar” is <i>quand je parlerai</i>, and “se eu falar” is <i>si je parle</i>.</p></> },
+      <p><Hear say="j’ai parlé"><b>J’ai parlé</b></Hear> 看起来像 “tenho falado”，但意思是 “falei”。</p>
+      <p><b>法语没有将来虚拟式。</b>“Quando eu falar” 是 <Hear say="quand je parlerai"><i>quand je parlerai</i></Hear>，“se eu falar” 是 <Hear say="si je parle"><i>si je parle</i></Hear>。</p></> : <>
+      <p><Hear say="j’ai parlé"><b>J’ai parlé</b></Hear> looks like “tenho falado”, but it means “falei”.</p>
+      <p><b>French has no future subjunctive.</b> “Quando eu falar” is <Hear say="quand je parlerai"><i>quand je parlerai</i></Hear>, and “se eu falar” is <Hear say="si je parle"><i>si je parle</i></Hear>.</p></> },
   ]
   return (
     <div className="card vc">
       <h1>{zh ? '法语动词：语式和时态' : 'French verbs: moods and tenses'}</h1>
       <p className="gloss">{zh ? '级别仅供参考，不同教材大约会相差一级。' : 'Levels are approximate, because textbooks differ by about one level.'}</p>
+      {canSpeak && <p className="vc-hint">{zh ? '🔊 点击任意动词形式即可听发音。点击列标题旁的 🔊 可听整列。' : '🔊 Click any verb form to hear it. Click the 🔊 above a column to hear the whole column.'}</p>}
       <nav className="vc-jump" aria-label={zh ? '跳转' : 'Jump to'}>
         {sections.map((s) => <button key={s.id} onClick={() => document.getElementById('vc-' + s.id)?.scrollIntoView({ behavior: 'smooth' })}>{l(lang, s.title)}</button>)}
       </nav>

@@ -274,6 +274,10 @@ main.mid { max-width: 1240px; }
 .vc-key { display: grid; }
 .vc-ex { font-size: 1.12rem; font-style: italic; }
 .vc-e { font-weight: 700; color: var(--c); }
+.vc-hint { color: var(--blue); }
+.vc-hear { display: inline; font: inherit; color: inherit; text-align: left; border: 0; border-radius: 5px; background: none; padding: .05rem .25rem; margin: 0 -.25rem; }
+.vc-hear:hover { background: var(--blue-soft); }
+.vc-hear:active, .vc-hear:focus-visible { background: #cfdcf6; }
 .vc-scroll { overflow-x: auto; }
 .vc table { width: 100%; margin-top: .5rem; font-size: .88rem; }
 .vc th { text-align: left; padding: .1rem .5rem .2rem 0; }
@@ -287,3 +291,4 @@ main.mid { max-width: 1240px; }
 .vc-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
 .vc-chips span { border: 1px solid var(--line); border-radius: 6px; padding: .1rem .5rem; }
 @media (max-width: 640px) { .vc { padding: 1rem .8rem; } .vc-sec { scroll-margin-top: 6.5rem; } .vc-two table { font-size: .82rem; } .vc-two td { white-space: normal; } .vc-groups table { font-size: .8rem; } .vc-groups td, .vc-groups th { padding-right: .3rem; } }
+@media (max-width: 640px) { .vc th .say { display: block; padding: 0; } .vc td { padding-top: .2rem; padding-bottom: .2rem; } }

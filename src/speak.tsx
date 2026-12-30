@@ -14,6 +14,7 @@ export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in wi
 export function speak(text: string, rate = 0.9) {
   if (!canSpeak || !text) return
   const s = text
+    .replace(/’/g, "'")
     .replace(/\[[^\]]*\]/g, ' ')                  // IPA
     .replace(/\((qn|qch|qqn|qqch)[^)]*\)|\b(qn|qch|qqn|qqch)\b\.?/g, ' ')
     .replace(/^([a-zàâçéèêëîïôûùüÿœ'-]+)\(([a-zàâçéèêëîïôûùüÿœ]+)\)$/i, '$1, $1$2') // chat(te) -> chat, chatte
