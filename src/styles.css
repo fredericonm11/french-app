@@ -248,3 +248,4 @@ main.mid { max-width: 1240px; }
 .v-word .gloss { text-align: right; }
 .v-word:hover .fr { color: var(--blue); }
 .v-more { padding: 0 0 .6rem 1.7rem; display: grid; gap: .2rem; }
+.pads.wide > .pad.closed > .gloss { white-space: normal; }
