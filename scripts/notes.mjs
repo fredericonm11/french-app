@@ -8,7 +8,7 @@ import { webcrypto as crypto } from 'node:crypto'
 
 const [dir, site] = process.argv.slice(2)
 if (!dir) { console.error('usage: node scripts/notes.mjs <notesDir> [siteDir]'); process.exit(1) }
-const days = fs.readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().reverse()
+const days = fs.readdirSync(dir).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort() // oldest day first, latest at the end
   .map((f) => ({ ...JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), date: f.slice(0, 10) }))
 
 const cats = new Set(JSON.parse(fs.readFileSync(new URL('../src/categories.json', import.meta.url), 'utf8')).map((c) => c.id))
@@ -29,7 +29,7 @@ if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 // A word or sentence is shown only on the first day it appears. The article doesn't count: "thé" repeats "le thé".
 const seen = new Map()
 const norm = (s) => { const n = s.normalize('NFC').toLowerCase().replace(/’/g, "'").replace(/[.!?…]/g, '').trim(); return n.replace(/^(le|la|les|un|une|des) |^l'/, '') || n }
-for (const d of [...days].reverse()) for (const k of ['words', 'sentences']) {
+for (const d of days) for (const k of ['words', 'sentences']) {
   d[k] = (d[k] || []).filter((e) => {
     const first = seen.get(norm(e.fr))
     if (first) { console.log(`repeat hidden: ${e.fr} (${d.date}, first on ${first})`); return false }
