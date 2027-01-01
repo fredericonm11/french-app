@@ -66,7 +66,9 @@ export function Notebook({ notes, progress, onAddCards }: any) {
   const [q, setQ] = useState('')
   const [view, setView] = useState<'days' | 'fixes'>('days')
   const [all, setAll] = useState(localStorage.getItem('bj.notes.all') === '1')
-  const days: any[] = notes.days
+  const [newest, setNewest] = useState(localStorage.getItem('bj.notes.newest') === '1')
+  const order = (v: boolean) => { setNewest(v); localStorage.setItem('bj.notes.newest', v ? '1' : '0') }
+  const days: any[] = useMemo(() => [...notes.days].sort((a, b) => a.date.localeCompare(b.date) * (newest ? -1 : 1)), [notes, newest])
   const s = loose(q)
   const match = (e: any) => matches(e, q)
   const entries = useMemo(() => days.flatMap((d) => [...(d.words || []), ...(d.sentences || [])]), [days])
@@ -85,6 +87,10 @@ export function Notebook({ notes, progress, onAddCards }: any) {
           <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t(lang, 'byDay')} ({days.length})</button>
           <button className={view === 'fixes' ? 'on' : ''} onClick={() => setView('fixes')}>{t(lang, 'corrections')} ({fixes.length})</button>
         </nav>
+        {view === 'days' && <div className="lang-switch" role="group" aria-label={t(lang, 'order')}>
+          <button className={newest ? '' : 'on'} aria-pressed={!newest} onClick={() => order(false)}>{t(lang, 'oldestFirst')}</button>
+          <button className={newest ? 'on' : ''} aria-pressed={newest} onClick={() => order(true)}>{t(lang, 'latestFirst')}</button>
+        </div>}
         {view !== 'fixes' && <label className="toggle"><input type="checkbox" checked={all} onChange={(e) => { setAll(e.target.checked); localStorage.setItem('bj.notes.all', e.target.checked ? '1' : '0') }} /> {t(lang, 'showTips')}</label>}
       </div>
       {view === 'fixes' && <div className="card">{fixes.length ? <div className="pads">{fixes.filter(match).map((e) => <Entry key={e.fr + e.wrote} e={e} all />)}</div> : t(lang, 'noFixes')}</div>}
